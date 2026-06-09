@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ramses & Emily — Nuestro Libro</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Karla:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf8f4;
+    --ink: #1a1814;
+    --dust: #c8bfaf;
+    --warm: #9e8c78;
+    --accent: #b8956a;
+    --light: #f0ebe2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Karla', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 3rem;
+    mix-blend-mode: multiply;
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.3em;
+    color: var(--warm);
+    font-style: italic;
+  }
+  .nav-dots {
+    display: flex; gap: 0.5rem;
+  }
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--dust);
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .nav-dot.active { background: var(--accent); }
+
+  /* PAGES */
+  .page {
+    min-height: 100vh;
+    scroll-snap-align: start;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* COVER */
+  .cover {
+    flex-direction: column;
+    text-align: center;
+    background: var(--ink);
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 40%, #2d2820 0%, var(--ink) 100%);
+  }
+  .cover-year {
+    position: absolute;
+    top: 3rem; right: 3rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.4em;
+    color: var(--warm);
+    opacity: 0.6;
+  }
+  .cover-line {
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+    margin: 2rem auto;
+    position: relative; z-index: 1;
+    animation: lineDrop 1.5s ease forwards;
+  }
+  @keyframes lineDrop {
+    from { height: 0; opacity: 0; }
+    to { height: 80px; opacity: 1; }
+  }
+  .cover-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-weight: 300;
+    color: var(--cream);
+    letter-spacing: 0.05em;
+    line-height: 1;
+    position: relative; z-index: 1;
+    animation: fadeUp 1.2s ease 0.3s both;
+  }
+  .cover-title em {
+    display: block;
+    font-style: italic;
+    color: var(--accent);
+    font-size: 0.55em;
+    letter-spacing: 0.2em;
+    margin-top: 0.3em;
+  }
+  .cover-sub {
+    font-size: 0.7rem;
+    letter-spacing: 0.5em;
+    color: var(--dust);
+    margin-top: 2.5rem;
+    position: relative; z-index: 1;
+    text-transform: uppercase;
+    animation: fadeUp 1.2s ease 0.6s both;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--warm);
+    opacity: 0.5;
+    text-transform: uppercase;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:0.7} }
+
+  /* MEMORY PAGES */
+  .memory { background: var(--cream); }
+  .memory:nth-child(even) { background: var(--light); }
+
+  .page-inner {
+    max-width: 900px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+  .page-inner.reverse { direction: rtl; }
+  .page-inner.reverse > * { direction: ltr; }
+  .page-inner.center {
+    grid-template-columns: 1fr;
+    text-align: center;
+    max-width: 600px;
+  }
+
+  .section-number {
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+  }
+  .section-title em { font-style: italic; color: var(--accent); }
+  .section-body {
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: var(--warm);
+    font-weight: 300;
+  }
+  .section-body p + p { margin-top: 1em; }
+
+  /* PHOTO FRAME */
+  .photo-frame {
+    position: relative;
+    aspect-ratio: 4/5;
+    background: var(--light);
+    border: 1px solid var(--dust);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    cursor: pointer;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+    overflow: hidden;
+  }
+  .photo-frame:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+  }
+  .photo-frame input[type=file] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .photo-frame img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .photo-frame .placeholder-icon {
+    width: 36px; height: 36px;
+    border: 1px solid var(--dust);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--dust);
+    font-size: 1.2rem;
+    transition: 0.3s;
+  }
+  .photo-frame:hover .placeholder-icon { border-color: var(--accent); color: var(--accent); }
+  .photo-frame .placeholder-text {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--dust);
+    text-transform: uppercase;
+    transition: 0.3s;
+  }
+  .photo-frame:hover .placeholder-text { color: var(--accent); }
+  .photo-frame.has-image .placeholder-icon,
+  .photo-frame.has-image .placeholder-text { opacity: 0; }
+  .photo-frame.has-image img { display: block; }
+
+  /* PHOTO GRID */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  .photo-grid .photo-frame:first-child {
+    grid-column: span 2;
+    aspect-ratio: 16/9;
+  }
+
+  /* QUOTE PAGE */
+  .quote-page {
+    background: var(--ink);
+    text-align: center;
+  }
+  .big-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 4vw, 3.5rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.4;
+    max-width: 700px;
+  }
+  .big-quote em { color: var(--accent); font-style: normal; }
+  .quote-attr {
+    margin-top: 2.5rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.5em;
+    color: var(--warm);
+    text-transform: uppercase;
+  }
+
+  /* TIMELINE */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    width: 100%;
+    max-width: 500px;
+  }
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .timeline-date {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    color: var(--accent);
+    line-height: 1;
+    text-align: right;
+    padding-top: 0.2rem;
+  }
+  .timeline-content {
+    border-left: 1px solid var(--dust);
+    padding-left: 1.5rem;
+  }
+  .timeline-content h4 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+  }
+  .timeline-content p {
+    font-size: 0.85rem;
+    color: var(--warm);
+    line-height: 1.7;
+    contenteditable: true;
+  }
+
+  /* REASONS */
+  .reasons-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 800px;
+  }
+  .reason-card {
+    padding: 1.8rem 1.5rem;
+    border: 1px solid var(--dust);
+    position: relative;
+    transition: 0.3s;
+  }
+  .reason-card:hover { border-color: var(--accent); }
+  .reason-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    color: var(--light);
+    position: absolute;
+    top: 0.5rem; right: 1rem;
+    line-height: 1;
+  }
+  .reason-card p {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--warm);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* CLOSING */
+  .closing {
+    background: var(--ink);
+    text-align: center;
+    flex-direction: column;
+  }
+  .closing-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 6vw, 5.5rem);
+    color: var(--cream);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.1;
+  }
+  .closing-title span { display: block; color: var(--accent); }
+  .closing-msg {
+    margin-top: 2rem;
+    font-size: 0.85rem;
+    line-height: 1.9;
+    color: var(--warm);
+    max-width: 400px;
+  }
+  .heart {
+    margin-top: 3rem;
+    font-size: 1.2rem;
+    color: var(--accent);
+    animation: heartbeat 1.5s ease infinite;
+  }
+  @keyframes heartbeat {
+    0%,100%{ transform: scale(1); }
+    50%{ transform: scale(1.15); }
+  }
+
+  /* EDITABLE */
+  [contenteditable] {
+    outline: none;
+    border-bottom: 1px dashed transparent;
+    transition: border-color 0.3s;
+  }
+  [contenteditable]:hover { border-color: var(--dust); }
+  [contenteditable]:focus { border-color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay { transition-delay: 0.15s; }
+  .reveal-delay2 { transition-delay: 0.3s; }
+
+  @media (max-width: 700px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .page { padding: 5rem 1.5rem 3rem; }
+    .page-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .page-inner.reverse { direction: ltr; }
+    .reasons-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">R & E</span>
+  <div class="nav-dots" id="navDots"></div>
+</nav>
+
+<!-- 1. PORTADA -->
+<section class="page cover" data-page="0">
+  <span class="cover-year">Nuestro Libro</span>
+  <div class="cover-line"></div>
+  <h1 class="cover-title">
+    Ramses
+    <em>& Emily</em>
+  </h1>
+  <p class="cover-sub">Una historia que vale la pena contar</p>
+  <span class="scroll-hint">Desliza para continuar</span>
+</section>
+
+<!-- 2. EL INICIO -->
+<section class="page memory" data-page="1">
+  <div class="page-inner">
+    <div>
+      <span class="section-number reveal">01 — El Inicio</span>
+      <h2 class="section-title reveal reveal-delay">Cuando todo<br><em>comenzó</em></h2>
+      <div class="section-body reveal reveal-delay2">
+        <p contenteditable="true">Escribe aquí cómo se conocieron. ¿Fue un momento esperado o completamente inesperado? ¿Qué fue lo primero que notaste de Emily?</p>
+        <p contenteditable="true">Cada historia tiene un primer capítulo. Este es el de ustedes.</p>
+      </div>
+    </div>
+    <div class="photo-frame reveal reveal-delay" onclick="this.querySelector('input').click()">
+      <input type="file" accept="image/*" onchange="loadPhoto(this)">
+      <img alt="foto">
+      <div class="placeholder-icon">+</div>
+      <span class="placeholder-text">Agregar foto</span>
+    </div>
+  </div>
+</section>
+
+<!-- 3. MOMENTOS ESPECIALES -->
+<section class="page memory" data-page="2">
+  <div class="page-inner reverse">
+    <div>
+      <span class="section-number reveal">02 — Momentos</span>
+      <h2 class="section-title reveal reveal-delay">Los instantes<br><em>que guardamos</em></h2>
+      <div class="section-body reveal reveal-delay2">
+        <p contenteditable="true">¿Cuál es ese momento que siempre van a recordar juntos? Puede ser una salida, una risa, una noche especial o simplemente un domingo tranquilo.</p>
+        <p contenteditable="true">Los mejores recuerdos a veces viven en los detalles más pequeños.</p>
+      </div>
+    </div>
+    <div class="photo-grid reveal reveal-delay">
+      <div class="photo-frame" onclick="this.querySelector('input').click()">
+        <input type="file" accept="image/*" onchange="loadPhoto(this)">
+        <img alt="foto">
+        <div class="placeholder-icon">+</div>
+        <span class="placeholder-text">Foto principal</span>
+      </div>
+      <div class="photo-frame" onclick="this.querySelector('input').click()">
+        <input type="file" accept="image/*" onchange="loadPhoto(this)">
+        <img alt="foto">
+        <div class="placeholder-icon">+</div>
+        <span class="placeholder-text">Foto</span>
+      </div>
+      <div class="photo-frame" onclick="this.querySelector('input').click()">
+        <input type="file" accept="image/*" onchange="loadPhoto(this)">
+        <img alt="foto">
+        <div class="placeholder-icon">+</div>
+        <span class="placeholder-text">Foto</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. CITA / FRASE -->
+<section class="page quote-page" data-page="3">
+  <div style="text-align:center; position:relative; z-index:1;">
+    <p class="big-quote reveal" contenteditable="true">
+      "Contigo aprendí que el amor no es un destino,<br>es el camino que <em>elegimos</em> recorrer juntos."
+    </p>
+    <p class="quote-attr reveal reveal-delay">— Ramses, para Emily</p>
+  </div>
+</section>
+
+<!-- 5. LÍNEA DE TIEMPO -->
+<section class="page memory" data-page="4">
+  <div class="page-inner center">
+    <div>
+      <span class="section-number reveal" style="text-align:center">03 — Nuestra Historia</span>
+      <h2 class="section-title reveal reveal-delay">Los capítulos<br><em>de nosotros</em></h2>
+    </div>
+    <div class="timeline reveal reveal-delay2">
+      <div class="timeline-item">
+        <div class="timeline-date">01</div>
+        <div class="timeline-content">
+          <h4 contenteditable="true">El primer encuentro</h4>
+          <p contenteditable="true">Escribe la fecha o el lugar donde se conocieron...</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">02</div>
+        <div class="timeline-content">
+          <h4 contenteditable="true">Primera cita</h4>
+          <p contenteditable="true">¿A dónde fueron? ¿Qué hicieron juntos ese día?</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">03</div>
+        <div class="timeline-content">
+          <h4 contenteditable="true">Se hicieron novios</h4>
+          <p contenteditable="true">El día en que todo se volvió oficial...</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">04</div>
+        <div class="timeline-content">
+          <h4 contenteditable="true">Un momento especial</h4>
+          <p contenteditable="true">Agrega un momento que no puedas olvidar...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. RAZONES POR LAS QUE LA AMO -->
+<section class="page memory" data-page="5">
+  <div style="width:100%; max-width:900px;">
+    <div style="text-align:center; margin-bottom:3rem;">
+      <span class="section-number reveal">04 — Lo que siento</span>
+      <h2 class="section-title reveal reveal-delay">Razones para<br><em>amarte</em></h2>
+    </div>
+    <div class="reasons-grid reveal reveal-delay2">
+      <div class="reason-card"><span class="reason-num">I</span><p contenteditable="true">Tu manera de reír, esa que no puedes controlar y que me alegra el día sin importar nada más.</p></div>
+      <div class="reason-card"><span class="reason-num">II</span><p contenteditable="true">La forma en que me escuchas, de verdad, como si mis palabras fueran lo más importante.</p></div>
+      <div class="reason-card"><span class="reason-num">III</span><p contenteditable="true">Tu fortaleza. La manera en que enfrentas las cosas me inspira a ser mejor cada día.</p></div>
+      <div class="reason-card"><span class="reason-num">IV</span><p contenteditable="true">Los silencios contigo nunca son incómodos. Son hogar.</p></div>
+      <div class="reason-card"><span class="reason-num">V</span><p contenteditable="true">La ternura con la que tratas a los demás dice todo sobre quien eres.</p></div>
+      <div class="reason-card"><span class="reason-num">VI</span><p contenteditable="true">Que elegiste estar conmigo, y yo elijo estar contigo, todos los días.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. NUESTRA FOTO FAVORITA -->
+<section class="page memory" data-page="6">
+  <div class="page-inner">
+    <div class="photo-frame reveal" style="aspect-ratio:3/4; max-width:380px;" onclick="this.querySelector('input').click()">
+      <input type="file" accept="image/*" onchange="loadPhoto(this)">
+      <img alt="foto">
+      <div class="placeholder-icon">+</div>
+      <span class="placeholder-text">Nuestra foto favorita</span>
+    </div>
+    <div>
+      <span class="section-number reveal">05 — Favorita</span>
+      <h2 class="section-title reveal reveal-delay">Esta foto<br><em>lo dice todo</em></h2>
+      <div class="section-body reveal reveal-delay2">
+        <p contenteditable="true">¿Qué momento captura esta foto? ¿Por qué la eligieron como favorita?</p>
+        <p contenteditable="true">A veces una imagen vale más que cualquier palabra que pudiera escribir aquí.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. CIERRE -->
+<section class="page closing" data-page="7">
+  <div class="closing-line" style="width:1px;height:60px;background:linear-gradient(to bottom,transparent,#b8956a,transparent);margin-bottom:2.5rem;animation:lineDrop 1.5s ease forwards;"></div>
+  <h2 class="closing-title reveal">
+    Para siempre,
+    <span>Emily.</span>
+  </h2>
+  <p class="closing-msg reveal reveal-delay" contenteditable="true">
+    Este libro no tiene fin porque nuestra historia tampoco lo tiene. Gracias por ser mi lugar favorito en el mundo. Contigo, todo tiene más sentido.
+  </p>
+  <p class="closing-msg reveal reveal-delay2" style="margin-top:1rem; font-family:'Cormorant Garamond',serif; font-size:1rem; font-style:italic;" contenteditable="true">
+    Con todo mi amor, Ramses.
+  </p>
+  <div class="heart">♥</div>
+</section>
+
+<script>
+  // Nav dots
+  const pages = document.querySelectorAll('.page');
+  const navDots = document.getElementById('navDots');
+
+  pages.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => pages[i].scrollIntoView({ behavior: 'smooth' });
+    navDots.appendChild(dot);
+  });
+
+  // Intersection observer for nav + reveals
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const idx = parseInt(entry.target.dataset.page || 0);
+        document.querySelectorAll('.nav-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+      }
+    });
+  }, { threshold: 0.5 });
+
+  pages.forEach(p => observer.observe(p));
+
+  // Reveal animation
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // Photo upload
+  function loadPhoto(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const frame = input.closest('.photo-frame');
+      frame.querySelector('img').src = e.target.result;
+      frame.classList.add('has-image');
+    };
+    reader.readAsDataURL(file);
+  }
+</script>
+</body>
+</html>
